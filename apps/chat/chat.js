@@ -932,19 +932,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const applyCharPreset = (preset) => {
         if (!preset) return;
-        if (charNameInput) charNameInput.value = preset.name || '';
+        const charName = preset.name || 'AI 助理';
+        
+        if (charNameInput) charNameInput.value = charName;
         if (charPersInput) charPersInput.value = preset.personality || '';
         if (charBackInput) charBackInput.value = preset.background || '';
-        if (nameEl) nameEl.innerText = preset.name || 'AI 助理';
-        if (chatTitleEl) chatTitleEl.innerText = preset.name || 'AI 助理';
-        updateActiveMask('name', preset.name || '');
-        updateActiveMask('personality', preset.personality || '');
-        updateActiveMask('background', preset.background || '');
+        if (nameEl) nameEl.innerText = charName;
+        if (chatTitleEl) chatTitleEl.innerText = charName;
+        
+        localStorage.setItem('sx_char_name', charName);
         if (preset.avatar) {
-            updateActiveMask('avatar', preset.avatar);
+            localStorage.setItem('sx_char_avatar', preset.avatar);
             const preview = document.getElementById('preview-avatar');
             if (preview) preview.src = preset.avatar;
         }
+        if (preset.personality) localStorage.setItem('sx_char_personality', preset.personality);
+        if (preset.background) localStorage.setItem('sx_char_background', preset.background);
+        
+        charConfig = {
+            name: charName,
+            avatar: preset.avatar || '',
+            personality: preset.personality || '一個友善的助手',
+            background: preset.background || '無',
+            worldBook: preset.worldBook || ''
+        };
+        
+        renderChatListFromStorage();
+        console.log('[Chat] 已套用角色預設:', charName);
     };
 
     const applyUserPreset = (preset) => {
