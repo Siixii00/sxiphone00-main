@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>每日食譜</title>
+  <link rel="stylesheet" href="daily-recipe.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <div class="recipe-app">
+    <header class="recipe-header">
+      <button class="icon-btn" aria-label="返回首頁" onclick="window.parent?.postMessage({type:'closeApp'}, '*')">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      <h1>每日食譜</h1>
+      <button class="icon-btn" id="random-btn" aria-label="重新推薦">
+        <i class="fas fa-shuffle"></i>
+      </button>
+    </header>
+
+    <main class="recipe-main">
+      <section class="card profile-card">
+        <h2>你的偏好設定</h2>
+        <div class="field-grid">
+          <label>
+            個性
+            <select id="personality-select">
+              <option value="adventurous">愛嘗鮮冒險型</option>
+              <option value="balanced">均衡穩定型</option>
+              <option value="comfort">療癒家常型</option>
+              <option value="efficient">效率快手型</option>
+            </select>
+          </label>
+          <label>
+            飲食偏好
+            <select id="preference-select">
+              <option value="any">都可以</option>
+              <option value="meat">肉食系</option>
+              <option value="veggie">蔬食系</option>
+              <option value="seafood">海鮮系</option>
+            </select>
+          </label>
+          <label>
+            地區
+            <select id="region-select">
+              <option value="taiwan">台灣</option>
+              <option value="korea">韓式</option>
+              <option value="japan">日式</option>
+              <option value="western">西式</option>
+              <option value="south-east">東南亞</option>
+            </select>
+          </label>
+          <label>
+            烹調時間
+            <select id="time-select">
+              <option value="quick">15 分鐘內</option>
+              <option value="normal">30 分鐘內</option>
+              <option value="slow">45 分鐘以上</option>
+            </select>
+          </label>
+        </div>
+        <button id="recommend-btn" class="primary-btn" type="button">生成推薦</button>
+      </section>
+
+      <section class="card mount-card">
+        <h2>掛載世界書</h2>
+        <p class="mount-desc">可從世界書分頁掛載食譜資料，擴充地區與推薦內容。</p>
+        <div class="mount-row">
+          <select id="worldbook-category-select" aria-label="世界書分頁選擇">
+            <option value="keywords">關鍵字</option>
+            <option value="global">全域</option>
+            <option value="style">文風</option>
+            <option value="cot">思維鏈</option>
+            <option value="backend">後端</option>
+          </select>
+          <button id="mount-worldbook-btn" class="secondary-btn" type="button">掛載</button>
+        </div>
+        <p id="mount-status" class="mount-status">尚未掛載世界書資料</p>
+      </section>
+
+      <section class="card result-card">
+        <div class="result-head">
+          <div>
+            <h2 id="dish-name">尚未推薦</h2>
+            <p id="dish-meta">請先設定偏好後生成推薦</p>
+          </div>
+          <span id="dish-tag" class="dish-tag">--</span>
+        </div>
+
+        <p class="dish-desc" id="dish-desc">系統會根據個性、食物偏好與地區，推薦最適合你的餐點。</p>
+
+        <div class="tips" id="recipe-tips"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../scripts/shared-settings.js"></script>
+  <script src="daily-recipe.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>街機廳</title>
+  <link rel="stylesheet" href="arcade.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <div class="neon-intro" id="neon-intro">
+    <div class="neon-decoration">
+      <div class="neon-line"></div>
+      <div class="neon-line"></div>
+      <div class="neon-line"></div>
+    </div>
+    <div class="neon-frame">
+      <div class="neon-text" id="neon-text">
+        <span>街</span><span>機</span><span>廳</span>
+      </div>
+    </div>
+    <button class="skip-btn" onclick="skipIntro()">跳過</button>
+  </div>
+
+  <div class="arcade-app">
+    <header class="top-bar">
+      <button class="icon-btn" aria-label="返回" onclick="window.parent?.postMessage({type:'closeApp'}, '*')">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      <div class="logo">
+        <i class="fas fa-gamepad"></i>
+        <span>街機廳</span>
+      </div>
+      <div class="coins-display">
+        <i class="fas fa-coins"></i>
+        <span id="coins-count">0</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="welcome-banner">
+        <div class="banner-content">
+          <h2>歡迎來到街機廳</h2>
+          <p>選擇你喜歡的遊戲開始遊玩！</p>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <div class="settings-row" onclick="toggleAnimationSetting()">
+          <span class="settings-label">
+            <i class="fas fa-wand-magic-sparkles"></i>
+            進場動畫
+          </span>
+          <div class="toggle-switch" id="animation-toggle"></div>
+        </div>
+      </section>
+
+      <section class="games-grid" id="games-grid">
+        <div class="game-card" data-game="snake">
+          <div class="game-icon" style="background: linear-gradient(135deg, #4ade80, #22c55e);">
+            <i class="fas fa-worm"></i>
+          </div>
+          <div class="game-info">
+            <div class="game-name">貪吃蛇</div>
+            <div class="game-desc">經典貪吃蛇遊戲</div>
+          </div>
+          <div class="game-cost">
+            <i class="fas fa-coins"></i> 10
+          </div>
+        </div>
+
+        <div class="game-card" data-game="gacha">
+          <div class="game-icon" style="background: linear-gradient(135deg, #a855f7, #ec4899);">
+            <i class="fas fa-gem"></i>
+          </div>
+          <div class="game-info">
+            <div class="game-name">抽卡模擬器</div>
+            <div class="game-desc">各大遊戲抽卡系統</div>
+          </div>
+          <div class="game-cost">
+            <i class="fas fa-coins"></i> 0
+          </div>
+        </div>
+
+        <div class="game-card" data-game="slot">
+          <div class="game-icon" style="background: linear-gradient(135deg, #f59e0b, #dc2626);">
+            <i class="fas fa-coins"></i>
+          </div>
+          <div class="game-info">
+            <div class="game-name">吃角子老虎</div>
+            <div class="game-desc">經典拉霸遊戲</div>
+          </div>
+          <div class="game-cost">
+            <i class="fas fa-coins"></i> 5
+          </div>
+        </div>
+      </section>
+
+      <section class="high-scores">
+        <h3><i class="fas fa-trophy"></i> 最高分</h3>
+        <div class="scores-list" id="scores-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="game-modal hidden" id="game-modal">
+    <div class="game-modal-content" id="game-modal-content"></div>
+  </div>
+
+  <script src="arcade.js"></script>
+</body>
+</html>

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>占卜小店</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script:wght@500;700&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="drift-bottle.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <div class="fortune-app">
+    <div class="drift-intro" id="drift-intro" aria-hidden="true">
+      <div class="drift-waves">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <div class="drift-intro-copy" aria-hidden="true">
+        <p class="drift-intro-eyebrow">Fortune Boutique</p>
+        <h2 class="drift-intro-title">Drift Bottle</h2>
+      </div>
+      <div class="drift-bottle">
+        <span class="drift-star"></span>
+        <span class="drift-star"></span>
+        <span class="drift-star"></span>
+        <span class="drift-star"></span>
+      </div>
+    </div>
+    <header class="fortune-header">
+      <button class="icon-btn" aria-label="返回首頁" onclick="window.parent?.postMessage({type:'closeApp'}, '*')">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      <h1>星海占卜小店</h1>
+      <div class="header-actions">
+        <button class="icon-btn" id="profile-btn" aria-label="個人設定">
+          <i class="fas fa-user"></i>
+        </button>
+        <button class="icon-btn" id="home-refresh-btn" aria-label="音效設定">
+          <i class="fas fa-music"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="fortune-main" id="fortune-home">
+      <section class="card category-card">
+        <h2>選擇占卜體系</h2>
+        <div class="segmented">
+          <button class="segment active" data-category="east" type="button">東占</button>
+          <button class="segment" data-category="west" type="button">西占</button>
+        </div>
+      </section>
+
+      <section class="card" id="east-systems-card">
+        <h2>東方占卜</h2>
+        <div class="system-grid" id="east-systems-grid"></div>
+      </section>
+
+      <section class="card east-method-card" data-method-key="meihua">
+        <button class="fortune-btn ghost" type="button">梅花易數</button>
+      </section>
+      <section class="card east-method-card" data-method-key="flow">
+        <button class="fortune-btn ghost" type="button">農曆流年</button>
+      </section>
+
+
+      <section class="card is-hidden" id="west-systems-card">
+        <h2>西方占卜</h2>
+        <div class="system-grid" id="west-systems-grid"></div>
+      </section>
+
+      <section class="card west-method-card is-hidden" data-method-key="tarot">
+        <button class="fortune-btn ghost" type="button">塔羅占卜</button>
+        <p class="result-note">互動式洗牌、切牌、選牌，支援多種牌陣</p>
+      </section>
+    </main>
+
+    <section class="method-page hidden" id="page-profile">
+      <header class="method-page-header">
+        <button class="icon-btn page-back" data-back="home" type="button"><i class="fas fa-chevron-left"></i></button>
+        <h2>個人設定</h2><span></span>
+      </header>
+      <div class="method-page-body">
+        <section class="card">
+          <h2>出生資訊</h2>
+          <div class="field-grid">
+            <label>選擇對象
+              <select id="profile-target">
+                <option value="self">本人</option>
+                <option value="char">Char</option>
+                <option value="npc">NPC</option>
+              </select>
+            </label>
+            <label>姓名（選填）
+              <input id="birth-name" type="text" placeholder="輸入姓名或代稱">
+            </label>
+          </div>
+          <div class="field-grid stacked-fields">
+            <label>出生日期
+              <input id="birth-date" type="date" inputmode="numeric">
+            </label>
+            <label>出生時間
+              <input id="birth-time" type="time" inputmode="numeric">
+            </label>
+            <label>出生地點
+              <select id="birth-location">
+                <option value="taipei" data-lat="25.033" data-lng="121.565" data-tz="8">台北</option>
+                <option value="taichung" data-lat="24.147" data-lng="120.674" data-tz="8">台中</option>
+                <option value="kaohsiung" data-lat="22.627" data-lng="120.301" data-tz="8">高雄</option>
+                <option value="hongkong" data-lat="22.319" data-lng="114.169" data-tz="8">香港</option>
+                <option value="beijing" data-lat="39.904" data-lng="116.407" data-tz="8">北京</option>
+                <option value="shanghai" data-lat="31.230" data-lng="121.474" data-tz="8">上海</option>
+                <option value="tokyo" data-lat="35.676" data-lng="139.650" data-tz="9">東京</option>
+                <option value="seoul" data-lat="37.566" data-lng="126.978" data-tz="9">首爾</option>
+                <option value="singapore" data-lat="1.352" data-lng="103.820" data-tz="8">新加坡</option>
+                <option value="custom" data-lat="" data-lng="" data-tz="8">自訂經緯度</option>
+              </select>
+            </label>
+            <div class="field-grid is-hidden" id="custom-location-fields">
+              <label>緯度
+                <input id="birth-latitude" type="number" step="0.001" placeholder="25.033">
+              </label>
+              <label>經度
+                <input id="birth-longitude" type="number" step="0.001" placeholder="121.565">
+              </label>
+            </div>
+            <label>性別
+              <select id="birth-gender">
+                <option value="F">女</option>
+                <option value="M">男</option>
+              </select>
+            </label>
+          </div>
+          <p class="result-note" id="birth-note">請輸入出生日期、時間與地點。</p>
+          <button class="fortune-btn" id="save-birth-profile" type="button">儲存出生資訊</button>
+        </section>
+        <section class="card">
+          <h3 class="card-title">已儲存的對象</h3>
+          <div id="saved-profiles-list" class="saved-profiles-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="method-page hidden" id="page-ziwei">
+      <header class="method-page-header">
+        <button class="icon-btn page-back" data-back="home" type="button"><i class="fas fa-chevron-left"></i></button>
+        <h2>紫微斗數</h2><span></span>
+      </header>
+      <div class="method-page-body">
+        <div class="card">
+          <div class="field-grid">
+            <label>曆法
+              <select id="ziwei-calendar-type">
+                <option value="solar">國曆</option>
+                <option value="lunar">農曆</option>
+              </select>
+            </label>
+            <label>閏月
+              <select id="ziwei-lunar-leap">
+                <option value="false">否</option>
+                <option value="true">是</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-grid">
+            <label>排盤類型
+              <select id="ziwei-chart-type">
+                <option value="natal">本命盤</option>
+                <option value="annual">流年盤</option>
+                <option value="monthly">流月盤</option>
+              </select>
+            </label>
+            <label>當日運勢
+              <select id="ziwei-daily-fortune">
+                <option value="no">不顯示</option>
+                <option value="yes">顯示</option>
+              </select>
+            </label>
+          </div>
+          <button class="fortune-btn generate-btn" data-method="ziwei" type="button">開始排盤</button>
+        </div>
+        <div class="card">
+          <h3 class="card-title">排盤結果</h3>
+          <p class="result-note" id="ziwei-chart-note">尚未產生排盤</p>
+          <div id="ziwei-svg-container" class="chart-container is-hidden"></div>
+          <pre class="result-detail" id="r-ziwei-detail">尚未排盤</pre>
+        </div>
+        <div class="card is-hidden" id="ziwei-daily-card">
+          <h3 class="card-title">當日運勢</h3>
+          <pre class="result-detail" id="ziwei-daily-result"></pre>
+        </div>
+        <div class="card">
+          <h3 class="card-title">AI 分析</h3>
+          <p class="result-note" id="ziwei-analysis-note">點擊下方按鈕進行 AI 分析</p>
+          <button class="fortune-btn" id="ziwei-ai-analyze" type="button">AI 分析命盤</button>
+          <pre class="result-detail" id="ziwei-analysis-result"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="method-page hidden" id="page-meihua">
+      <header class="method-page-header">
+        <button class="icon-btn page-back" data-back="home" type="button"><i class="fas fa-chevron-left"></i></button>
+        <h2>梅花易數</h2><span></span>
+      </header>
+      <div class="method-page-body">
+        <div class="card">
+          <label>占問主題<textarea id="q-meihua" rows="3" placeholder="例如：這次轉職是否順利？"></textarea></label>
+          <div class="field-grid">
+            <label>起卦方式
+              <select id="meihua-cast-mode">
+                <option value="time">時間起卦（即時）</option>
+                <option value="number">數字起卦（自選）</option>
+              </select>
+            </label>
+            <label>動爻
+              <select id="meihua-moving-mode">
+                <option value="auto">自動推算</option>
+                <option value="manual">手動指定</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-grid" id="meihua-number-inputs">
+            <label>上卦數
+              <input id="meihua-number-a" type="number" min="1" step="1" placeholder="1-9999">
+            </label>
+            <label>下卦數
+              <input id="meihua-number-b" type="number" min="1" step="1" placeholder="1-9999">
+            </label>
+          </div>
+          <div class="field-grid single-row is-hidden" id="meihua-moving-manual-wrap">
+            <label>指定動爻（1-6）
+              <input id="meihua-moving-line" type="number" min="1" max="6" step="1" placeholder="1=初爻，6=上爻">
+            </label>
+          </div>
+          <button class="fortune-btn" id="meihua-cast-btn" type="button">起卦占卜</button>
+          <p class="result-note" id="meihua-cast-note">可直接使用時間起卦，或切換數字起卦。</p>
+        </div>
+        <section class="card"><p class="result-main" id="r-meihua">尚未起卦</p></section>
+        <section class="card"><pre class="result-detail" id="r-meihua-detail">尚未起卦</pre></section>
+      </div>
+    </section>
+
+    <section class="method-page hidden" id="page-flow">
+      <header class="method-page-header">
+        <button class="icon-btn page-back" data-back="home" type="button"><i class="fas fa-chevron-left"></i></button>
+        <h2>流年流月流日</h2><span></span>
+      </header>
+      <div class="method-page-body">
+        <div class="card">
+          <p class="result-note">依據當日/當年度農民曆資訊（農曆日期、歲次、節氣）進行流年、流月、流日分析。</p>
+          <button class="fortune-btn" id="open-flow-almanac" type="button">前往農民曆流運分析</button>
+        </div>
+        <section class="card"><p class="result-main" id="r-flow">點按上方按鈕進入分析頁。</p></section>
+      </div>
+    </section>
+
+    <section class="method-page hidden" id="page-flow-almanac">
+      <header class="method-page-header">
+        <button class="icon-btn" id="flow-almanac-back" type="button"><i class="fas fa-chevron-left"></i></button>
+        <h2>農民曆流運分析</h2><span></span>
+      </header>
+      <div class="method-page-body">
+        <div class="card">
+          <label>分析主題
+            <textarea id="flow-almanac-question" rows="3" placeholder="例如：今年工作發展與合作運勢"></textarea>
+          </label>
+          <div class="field-grid">
+            <label>參考日期（流日）
+              <input id="flow-almanac-date" type="date" inputmode="numeric">
+            </label>
+            <label>參考年度（流年）
+              <input id="flow-almanac-year" type="number" min="1900" max="2100" step="1" placeholder="例如 2026">
+            </label>
+          </div>
+          <button class="fortune-btn" id="flow-almanac-generate" type="button">生成流年/流月/流日分析</button>
+          <p class="result-note" id="flow-almanac-note">尚未分析</p>
+        </div>
+        <section class="card"><p class="result-main" id="r-flow-almanac">尚未分析</p></section>
+        <section class="card"><pre class="result-detail" id="r-flow-almanac-detail">尚未分析</pre></section>
+      </div>
+    </section>
+
+    <section class="method-page hidden" id="page-kinastro-generic">
+      <header class="method-page-header">
+        <button class="icon-btn page-back" data-back="home" type="button"><i class="fas fa-chevron-left"></i></button>
+        <h2 id="kinastro-page-title">占星系統</h2><span></span>
+      </header>
+      <div class="method-page-body">
+        <div class="card">
+          <div class="field-grid">
+            <label>排盤類型
+              <select id="kinastro-chart-type">
+                <option value="natal">本命盤</option>
+                <option value="synastry">雙人合盤</option>
+                <option value="composite">組合盤</option>
+                <option value="annual">流年盤</option>
+                <option value="monthly">流月盤</option>
+              </select>
+            </label>
+            <label>當日運勢
+              <select id="kinastro-daily-fortune">
+                <option value="no">不顯示</option>
+                <option value="yes">顯示</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-grid" id="kinastro-single-person">
+            <label>使用對象
+              <select id="kinastro-person">
+                <option value="self">本人</option>
+                <option value="char">Char</option>
+                <option value="npc">NPC</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-grid is-hidden" id="kinastro-dual-person">
+            <label>第一人
+              <select id="kinastro-person-a">
+                <option value="self">本人</option>
+                <option value="char">Char</option>
+                <option value="npc">NPC</option>
+              </select>
+            </label>
+            <label>第二人
+              <select id="kinastro-person-b">
+                <option value="self">本人</option>
+                <option value="char">Char</option>
+                <option value="npc">NPC</option>
+              </select>
+            </label>
+          </div>
+          <button class="fortune-btn" id="kinastro-calculate-btn" type="button">開始排盤</button>
+          <p class="result-note" id="kinastro-note">點擊上方按鈕開始排盤</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">星盤圖</h3>
+          <div id="kinastro-svg-container" class="chart-container"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">排盤結果</h3>
+          <pre class="result-detail" id="kinastro-result">尚未排盤</pre>
+        </div>
+        <div class="card is-hidden" id="kinastro-daily-card">
+          <h3 class="card-title">當日運勢</h3>
+          <pre class="result-detail" id="kinastro-daily-result"></pre>
+        </div>
+        <div class="card">
+          <h3 class="card-title">AI 分析</h3>
+          <p class="result-note" id="kinastro-ai-note">點擊下方按鈕進行 AI 分析</p>
+          <button class="fortune-btn" id="kinastro-ai-btn" type="button">AI 分析命盤</button>
+          <pre class="result-detail" id="kinastro-ai-result"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="method-page hidden" id="page-astrology">
+      <header class="method-page-header">
+        <button class="icon-btn page-back" data-back="home" type="button"><i class="fas fa-chevron-left"></i></button>
+        <h2>占星</h2><span></span>
+      </header>
+      <div class="method-page-body">
+        <div class="card"><p class="result-note">占星專頁（可後續加入本命盤/行運盤排盤）。</p></div>
+        <div class="card">
+          <label>問題<textarea id="q-astrology" rows="4" placeholder="輸入你想詢問的方向"></textarea></label>
+          <button class="fortune-btn generate-btn" data-method="astrology" type="button">開始占卜</button>
+        </div>
+        <section class="card"><p class="result-main" id="r-astrology">尚未占卜</p></section>
+      </div>
+    </section>
+
+    <section class="method-page hidden" id="page-tarot">
+      <header class="method-page-header">
+        <button class="icon-btn page-back" data-back="home" type="button"><i class="fas fa-chevron-left"></i></button>
+        <h2>塔羅</h2>
+        <button class="icon-btn" id="tarot-settings-btn" type="button"><i class="fas fa-cog"></i></button>
+      </header>
+      <div class="method-page-body tarot-app">
+        <div class="card tarot-setup-card">
+          <div class="field-grid tarot-select-grid">
+            <label>牌系
+              <select id="tarot-deck-type">
+                <option value="rws">偉特塔羅 (Rider-Waite)</option>
+                <option value="thoth">托特塔羅 (Thoth)</option>
+                <option value="marseille">馬賽塔羅 (Marseille)</option>
+              </select>
+            </label>
+            <label>牌陣
+              <select id="tarot-spread">
+                <option value="single">單張指引</option>
+                <option value="three">三張牌陣（時間流）</option>
+                <option value="celtic">塞爾特十字（10張）</option>
+                <option value="relationship">關係牌陣（7張）</option>
+                <option value="decision">二選一牌陣（6張）</option>
+              </select>
+            </label>
+          </div>
+          <label>問題<textarea id="q-tarot" rows="2" placeholder="輸入你想詢問的方向（選填）"></textarea></label>
+          <button class="fortune-btn" id="tarot-start-btn" type="button">開始占卜</button>
+        </div>
+
+        <div class="tarot-game-area hidden" id="tarot-game-area">
+          <div class="tarot-instruction" id="tarot-instruction">
+            <span class="instruction-step">步驟 1/3</span>
+            <span class="instruction-text">請用手指滑動洗牌</span>
+          </div>
+          
+          <div class="tarot-table" id="tarot-table">
+            <div class="tarot-deck-area" id="tarot-deck-area">
+              <div class="tarot-deck" id="tarot-deck"></div>
+              <div class="shuffle-hint" id="shuffle-hint">
+                <i class="fas fa-hand-pointer"></i>
+                <span>左右滑動洗牌</span>
+              </div>
+            </div>
+            
+            <div class="tarot-cut-area hidden" id="tarot-cut-area">
+              <p class="cut-instruction">請點擊選擇切牌位置</p>
+              <div class="cut-decks" id="cut-decks"></div>
+            </div>
+            
+            <div class="tarot-spread-area hidden" id="tarot-spread-area">
+              <div class="spread-container" id="spread-container"></div>
+              <div class="draw-pile" id="draw-pile">
+                <div class="draw-pile-cards" id="draw-pile-cards"></div>
+                <p class="draw-hint">點擊或拖曳牌到牌陣位置</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="tarot-controls">
+            <button class="tarot-ctrl-btn" id="tarot-reset-btn" type="button">
+              <i class="fas fa-redo"></i> 重新開始
+            </button>
+            <button class="tarot-ctrl-btn hidden" id="tarot-reveal-btn" type="button">
+              <i class="fas fa-eye"></i> 翻開牌面
+            </button>
+            <button class="tarot-ctrl-btn hidden" id="tarot-reading-btn" type="button">
+              <i class="fas fa-magic"></i> 查看解讀
+            </button>
+          </div>
+        </div>
+
+        <div class="tarot-result-area hidden" id="tarot-result-area">
+          <div class="card tarot-spread-display" id="tarot-spread-display"></div>
+          <div class="card">
+            <h3 class="card-title">塔羅解讀</h3>
+            <div class="tarot-reading-content" id="tarot-reading-content">
+              <p class="result-note">正在解讀中...</p>
+            </div>
+          </div>
+          <div class="card">
+            <button class="fortune-btn" id="tarot-new-reading-btn" type="button">重新占卜</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="method-page hidden" id="page-tarot-settings">
+      <header class="method-page-header">
+        <button class="icon-btn page-back" data-target="tarot" type="button"><i class="fas fa-chevron-left"></i></button>
+        <h2>塔羅設定</h2><span></span>
+      </header>
+      <div class="method-page-body">
+        <div class="card">
+          <h3 class="card-title">牌背樣式</h3>
+          <div class="card-back-options" id="card-back-options">
+            <label class="card-back-option">
+              <input type="radio" name="card-back" value="default" checked>
+              <div class="card-back-preview default-back"></div>
+              <span>經典</span>
+            </label>
+            <label class="card-back-option">
+              <input type="radio" name="card-back" value="navy">
+              <div class="card-back-preview navy-back"></div>
+              <span>深藍</span>
+            </label>
+            <label class="card-back-option">
+              <input type="radio" name="card-back" value="crimson">
+              <div class="card-back-preview crimson-back"></div>
+              <span>暗紅</span>
+            </label>
+            <label class="card-back-option">
+              <input type="radio" name="card-back" value="mystic">
+              <div class="card-back-preview mystic-back"></div>
+              <span>神秘</span>
+            </label>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">自訂牌背</h3>
+          <p class="result-note">上傳自己的牌背圖片（建議 200x350 像素）</p>
+          <input type="file" id="custom-card-back-input" accept="image/*" hidden>
+          <button class="fortune-btn ghost" id="upload-card-back-btn" type="button">選擇圖片</button>
+          <div class="custom-back-preview hidden" id="custom-back-preview">
+            <img id="custom-back-img" alt="自訂牌背">
+            <button class="fortune-btn ghost small" id="remove-custom-back-btn" type="button">移除</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">其他設定</h3>
+          <div class="field-grid">
+            <label>顯示正逆位
+              <select id="show-reversed">
+                <option value="yes" selected>是</option>
+                <option value="no">否</option>
+              </select>
+            </label>
+            <label>動畫速度
+              <select id="animation-speed">
+                <option value="slow">慢速</option>
+                <option value="normal" selected>正常</option>
+                <option value="fast">快速</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="method-page hidden" id="page-audio">
+      <header class="method-page-header">
+        <button class="icon-btn page-back" data-back="home" type="button"><i class="fas fa-chevron-left"></i></button>
+        <h2>音效設定</h2><span></span>
+      </header>
+      <div class="method-page-body">
+        <section class="card audio-card">
+          <h2>海浪與白噪音設定</h2>
+          <div class="field-grid triple audio-grid">
+            <label>海浪音色
+              <select id="ocean-tone">
+                <option value="soft">柔和</option>
+                <option value="deep">深海</option>
+                <option value="bright">明亮</option>
+              </select>
+            </label>
+            <label>海浪音量
+              <input id="ocean-volume" type="range" min="0" max="100" value="45">
+            </label>
+            <label>白噪音
+              <select id="noise-toggle">
+                <option value="off">關閉</option>
+                <option value="on">開啟</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-grid audio-grid">
+            <label>白噪音音量
+              <input id="noise-volume" type="range" min="0" max="100" value="25">
+            </label>
+          </div>
+          <p class="result-note">首次操作會啟動音效，建議從較低音量開始調整。</p>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="drift-bottle.js"></script>
+</body>
+</html>
+

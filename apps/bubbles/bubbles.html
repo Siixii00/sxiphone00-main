@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Bubbles</title>
+  <link rel="stylesheet" href="bubbles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <div class="bubble-app">
+    <header class="bubble-header">
+      <button class="icon-btn" aria-label="返回首頁" onclick="window.parent?.postMessage({type:'closeApp'}, '*')">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      <h1>bubble</h1>
+      <button class="icon-btn" id="refresh-btn" aria-label="更新訊息">
+        <i class="fas fa-rotate"></i>
+      </button>
+    </header>
+
+    <section class="role-switch" role="tablist" aria-label="頁面切換">
+      <button class="role-btn active" data-view="artist" role="tab" aria-selected="true">藝人頁面</button>
+      <button class="role-btn" data-view="user" role="tab" aria-selected="false">一般用戶頁面</button>
+    </section>
+
+    <main class="bubble-main">
+      <section class="view active" id="artist-view" aria-label="藝人頁面">
+        <article class="profile-card">
+          <div class="avatar"></div>
+          <div>
+            <h2 id="artist-name">Yuna</h2>
+            <p id="artist-status">已加入 bubble 2 年 · 正在回覆粉絲</p>
+          </div>
+        </article>
+
+        <section class="fan-ai-panel">
+          <div class="fan-ai-head">
+            <strong>AI 粉絲回覆生成</strong>
+            <span id="fan-gen-status">待命中</span>
+          </div>
+          <div class="fan-ai-controls">
+            <label>
+              風格
+              <select id="fan-tone">
+                <option value="cute">可愛應援</option>
+                <option value="emotional">感性告白</option>
+                <option value="hype">高能狂熱</option>
+              </select>
+            </label>
+            <label>
+              生成數量
+              <select id="fan-count">
+                <option value="5">5 則</option>
+                <option value="10">10 則</option>
+                <option value="20">20 則</option>
+              </select>
+            </label>
+            <button id="generate-fans" type="button">生成粉絲回覆</button>
+          </div>
+        </section>
+
+        <section class="chat-feed" id="artist-feed"></section>
+
+        <div class="composer">
+          <input id="artist-input" type="text" placeholder="以藝人身份發送訊息...">
+          <button id="artist-send" type="button">發送</button>
+          <button id="artist-gift-btn" type="button" title="發送禮物券"><i class="fas fa-gift"></i></button>
+        </div>
+
+        <div class="gift-panel" id="artist-gift-panel">
+          <div class="gift-panel-header">
+            <span>發送禮物券給粉絲</span>
+            <button class="gift-panel-close" id="gift-panel-close">&times;</button>
+          </div>
+          <div class="gift-options">
+            <div class="gift-option" data-gift="coffee_basic">
+              <span class="gift-icon">☕</span>
+              <span class="gift-name">美式咖啡券</span>
+            </div>
+            <div class="gift-option" data-gift="bubble_tea">
+              <span class="gift-icon">🧋</span>
+              <span class="gift-name">珍珠奶茶券</span>
+            </div>
+            <div class="gift-option" data-gift="dessert">
+              <span class="gift-icon">🍰</span>
+              <span class="gift-name">甜點券</span>
+            </div>
+            <div class="gift-option" data-gift="birthday">
+              <span class="gift-icon">🎂</span>
+              <span class="gift-name">生日禮物券</span>
+            </div>
+            <div class="gift-option" data-gift="love">
+              <span class="gift-icon">💝</span>
+              <span class="gift-name">愛心禮物券</span>
+            </div>
+          </div>
+          <div class="gift-message-input">
+            <input type="text" id="gift-fan-message" placeholder="給粉絲的留言..." maxlength="30">
+          </div>
+          <div class="gift-anonymous">
+            <label>
+              <input type="checkbox" id="gift-anonymous">
+              <span>匿名發送</span>
+            </label>
+          </div>
+          <button class="gift-send-btn" id="gift-send-btn">發送禮物券</button>
+        </div>
+      </section>
+
+      <section class="view" id="user-view" aria-label="一般用戶頁面">
+        <article class="ticket-card">
+          <h2>我的 bubble 訂閱</h2>
+          <p>目前可讀取 3 位藝人頻道，今天已讀 6 則私訊。</p>
+          <div class="ticket-tags">
+            <span>限時回覆中</span>
+            <span>已開啟推播</span>
+          </div>
+        </article>
+
+        <section class="chat-feed" id="user-feed"></section>
+
+        <div class="composer">
+          <input id="user-input" type="text" placeholder="發送給藝人的訊息...">
+          <button id="user-send" type="button">送出</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../scripts/shared-settings.js"></script>
+  <script src="bubbles.js"></script>
+</body>
+</html>
+

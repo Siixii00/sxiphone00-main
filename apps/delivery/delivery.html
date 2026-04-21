@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>外送</title>
+  <link rel="stylesheet" href="delivery.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <div class="delivery-app">
+    <header class="delivery-header">
+      <button class="icon-btn" aria-label="返回首頁" onclick="window.parent?.postMessage({type:'closeApp'}, '*')">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      <div class="address-wrap">
+        <p>外送地址</p>
+        <h1>台北市・信義區松壽路</h1>
+      </div>
+      <button class="icon-btn" id="cart-toggle-btn" aria-label="購物車">
+        <i class="fas fa-bag-shopping"></i>
+        <span class="cart-badge" id="cart-badge">0</span>
+      </button>
+    </header>
+
+    <main class="delivery-main">
+      <section class="search-card">
+        <i class="fas fa-magnifying-glass"></i>
+        <input id="search-input" type="text" placeholder="搜尋餐廳或餐點">
+      </section>
+
+      <section class="chip-row" id="category-row"></section>
+
+      <section class="promo-card" id="promo-card">
+        <div>
+          <p class="promo-label">限時優惠</p>
+          <h2>輸入 SXEAT 享 79 折</h2>
+          <p>新用戶再送免運券，今天吃點好吃的。</p>
+        </div>
+        <i class="fas fa-ticket-simple"></i>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h3>附近熱門</h3>
+          <button id="sort-btn" type="button">依評分</button>
+        </div>
+        <div class="restaurant-list" id="restaurant-list"></div>
+      </section>
+    </main>
+
+    <aside class="cart-sheet hidden" id="cart-sheet" aria-label="購物車">
+      <div class="cart-head">
+        <h3>你的購物車</h3>
+        <button id="cart-close-btn" type="button"><i class="fas fa-xmark"></i></button>
+      </div>
+      <div class="cart-items" id="cart-items"></div>
+      <div class="cart-foot">
+        <div class="cart-total">
+          <span>總計</span>
+          <strong id="cart-total">NT$ 0</strong>
+        </div>
+        <button class="checkout-btn" id="checkout-btn" type="button">前往結帳</button>
+      </div>
+    </aside>
+  </div>
+
+  <script src="../scripts/shared-settings.js"></script>
+  <script src="delivery.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>約會</title>
+  <link rel="stylesheet" href="dating.css">
+  <link rel="stylesheet" href="dating-settings.css">
+  <link rel="stylesheet" href="dating-scrollbar-fix.css">
+  <link rel="stylesheet" href="loading.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <!-- RPG載入動畫 -->
+  <div class="dating-loading" id="dating-loading">
+    <div class="loading-content">
+      <div class="loading-title">約會準備中...</div>
+      <div class="loading-hearts">
+        <div class="loading-heart">❤️</div>
+        <div class="loading-heart">❤️</div>
+      </div>
+      <div class="loading-bar-container">
+        <div class="loading-bar" id="loading-bar"></div>
+      </div>
+      <div class="loading-text" id="loading-text">載入中...</div>
+      <div class="loading-tips" id="loading-tips">小提示：靠近角色按E鍵可以互動</div>
+    </div>
+  </div>
+
+  <div class="dating-app">
+    <!-- 頂部資訊欄 -->
+    <div class="top-info">
+      <div class="char-info">
+        <button class="top-btn top-back-btn" onclick="handleTopBack()" aria-label="返回">
+          <i data-lucide="chevron-left"></i>
+        </button>
+        <div class="char-avatar" id="char-avatar-display">
+          <i data-lucide="heart"></i>
+        </div>
+        <span id="char-name-display"></span>
+      </div>
+      <div class="app-title">
+        <h1>Dating</h1>
+      </div>
+      <div class="top-actions">
+        <button class="top-btn" onclick="openDatingSettings()">
+          <i data-lucide="settings"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- 場景選擇畫面 -->
+    <div id="scene-selection" class="scene-selection">
+      <h2>選擇約會地點</h2>
+      <div class="scene-grid" id="scene-grid">
+        <!-- 由 JS 動態生成 -->
+      </div>
+    </div>
+
+    <!-- 約會設定畫面 -->
+    <div id="date-setup" class="date-setup hidden">
+      <div class="setup-content">
+        <h2>約會設定</h2>
+        
+        <div class="setup-tabs">
+          <button class="setup-tab active" data-tab="basic" onclick="switchSetupTab('basic')">基本設定</button>
+          <button class="setup-tab" data-tab="sprite" onclick="switchSetupTab('sprite')">角色外觀</button>
+        </div>
+        
+        <div class="setup-panels">
+          <!-- 基本設定面板 -->
+          <div class="setup-panel active" id="setup-panel-basic">
+            <div class="setup-section">
+              <h3>約會對象</h3>
+              <div class="char-selector" id="char-selector">
+                <!-- 由 JS 動態生成 -->
+              </div>
+            </div>
+
+            <div class="setup-section">
+              <h3>約會天數</h3>
+              <div class="day-selector">
+                <button class="day-btn" onclick="selectDays(1)">1天</button>
+                <button class="day-btn active" onclick="selectDays(3)">3天</button>
+                <button class="day-btn" onclick="selectDays(7)">7天</button>
+                <button class="day-btn" onclick="selectDays(14)">14天</button>
+              </div>
+              <div class="custom-days">
+                <input type="number" id="setup-custom-days" min="1" max="365" placeholder="自訂天數">
+                <button onclick="selectCustomDays()">確定</button>
+              </div>
+            </div>
+
+            <div class="setup-section">
+              <h3>時間流速</h3>
+              <div class="speed-selector">
+                <button class="speed-btn" onclick="selectSpeed(0.5)">慢速</button>
+                <button class="speed-btn active" onclick="selectSpeed(1)">正常</button>
+                <button class="speed-btn" onclick="selectSpeed(2)">快速</button>
+                <button class="speed-btn" onclick="selectSpeed(5)">極速</button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 角色外觀面板 -->
+          <div class="setup-panel" id="setup-panel-sprite">
+            <div class="sprite-builder">
+              <div class="sprite-preview-wrap">
+                <canvas id="sprite-preview-canvas" class="sprite-preview" width="96" height="96"></canvas>
+              </div>
+              
+              <div class="sprite-section">
+                <div class="sprite-label">[ 身體基底 ]</div>
+                <div class="sprite-opts">
+                  <div class="sprite-opt active" data-sprite-group="body" data-value="slim" onclick="selectSpriteOpt('body', 'slim')">纖細</div>
+                  <div class="sprite-opt" data-sprite-group="body" data-value="normal" onclick="selectSpriteOpt('body', 'normal')">普通</div>
+                  <div class="sprite-opt" data-sprite-group="body" data-value="round" onclick="selectSpriteOpt('body', 'round')">圓潤</div>
+                </div>
+              </div>
+              
+              <div class="sprite-section">
+                <div class="sprite-label">[ 髮型 ]</div>
+                <div class="sprite-opts">
+                  <div class="sprite-opt active" data-sprite-group="hair" data-value="short" onclick="selectSpriteOpt('hair', 'short')">短髮</div>
+                  <div class="sprite-opt" data-sprite-group="hair" data-value="long" onclick="selectSpriteOpt('hair', 'long')">長髮</div>
+                  <div class="sprite-opt" data-sprite-group="hair" data-value="twin" onclick="selectSpriteOpt('hair', 'twin')">雙馬尾</div>
+                  <div class="sprite-opt" data-sprite-group="hair" data-value="messy" onclick="selectSpriteOpt('hair', 'messy')">亂髮</div>
+                  <div class="sprite-opt" data-sprite-group="hair" data-value="bun" onclick="selectSpriteOpt('hair', 'bun')">丸子頭</div>
+                </div>
+              </div>
+              
+              <div class="sprite-section">
+                <div class="sprite-label">[ 髮色 ]</div>
+                <div class="color-row">
+                  <div class="color-swatch active" style="background:#2d1b00" data-sprite-color="haircolor" data-value="#2d1b00" onclick="selectSpriteColor('haircolor', '#2d1b00')"></div>
+                  <div class="color-swatch" style="background:#c0392b" data-sprite-color="haircolor" data-value="#c0392b" onclick="selectSpriteColor('haircolor', '#c0392b')"></div>
+                  <div class="color-swatch" style="background:#f39c12" data-sprite-color="haircolor" data-value="#f39c12" onclick="selectSpriteColor('haircolor', '#f39c12')"></div>
+                  <div class="color-swatch" style="background:#8e44ad" data-sprite-color="haircolor" data-value="#8e44ad" onclick="selectSpriteColor('haircolor', '#8e44ad')"></div>
+                  <div class="color-swatch" style="background:#27ae60" data-sprite-color="haircolor" data-value="#27ae60" onclick="selectSpriteColor('haircolor', '#27ae60')"></div>
+                  <div class="color-swatch" style="background:#2980b9" data-sprite-color="haircolor" data-value="#2980b9" onclick="selectSpriteColor('haircolor', '#2980b9')"></div>
+                  <div class="color-swatch" style="background:#ecf0f1" data-sprite-color="haircolor" data-value="#ecf0f1" onclick="selectSpriteColor('haircolor', '#ecf0f1')"></div>
+                  <div class="color-swatch" style="background:#ff6b9d" data-sprite-color="haircolor" data-value="#ff6b9d" onclick="selectSpriteColor('haircolor', '#ff6b9d')"></div>
+                </div>
+              </div>
+              
+              <div class="sprite-section">
+                <div class="sprite-label">[ 膚色 ]</div>
+                <div class="color-row">
+                  <div class="color-swatch active" style="background:#fde8c8" data-sprite-color="skin" data-value="#fde8c8" onclick="selectSpriteColor('skin', '#fde8c8')"></div>
+                  <div class="color-swatch" style="background:#e8b88a" data-sprite-color="skin" data-value="#e8b88a" onclick="selectSpriteColor('skin', '#e8b88a')"></div>
+                  <div class="color-swatch" style="background:#c68642" data-sprite-color="skin" data-value="#c68642" onclick="selectSpriteColor('skin', '#c68642')"></div>
+                  <div class="color-swatch" style="background:#8d5524" data-sprite-color="skin" data-value="#8d5524" onclick="selectSpriteColor('skin', '#8d5524')"></div>
+                  <div class="color-swatch" style="background:#4a2d17" data-sprite-color="skin" data-value="#4a2d17" onclick="selectSpriteColor('skin', '#4a2d17')"></div>
+                </div>
+              </div>
+              
+              <div class="sprite-section">
+                <div class="sprite-label">[ 服裝 ]</div>
+                <div class="sprite-opts">
+                  <div class="sprite-opt active" data-sprite-group="outfit" data-value="casual" onclick="selectSpriteOpt('outfit', 'casual')">休閒</div>
+                  <div class="sprite-opt" data-sprite-group="outfit" data-value="dress" onclick="selectSpriteOpt('outfit', 'dress')">洋裝</div>
+                  <div class="sprite-opt" data-sprite-group="outfit" data-value="uniform" onclick="selectSpriteOpt('outfit', 'uniform')">制服</div>
+                  <div class="sprite-opt" data-sprite-group="outfit" data-value="kimono" onclick="selectSpriteOpt('outfit', 'kimono')">和服</div>
+                  <div class="sprite-opt" data-sprite-group="outfit" data-value="sporty" onclick="selectSpriteOpt('outfit', 'sporty')">運動</div>
+                </div>
+              </div>
+              
+              <div class="sprite-section">
+                <div class="sprite-label">[ 服裝配色 ]</div>
+                <div class="color-row">
+                  <div class="color-swatch active" style="background:#ff6b9d" data-sprite-color="outfitcolor" data-value="#ff6b9d" onclick="selectSpriteColor('outfitcolor', '#ff6b9d')"></div>
+                  <div class="color-swatch" style="background:#38bdf8" data-sprite-color="outfitcolor" data-value="#38bdf8" onclick="selectSpriteColor('outfitcolor', '#38bdf8')"></div>
+                  <div class="color-swatch" style="background:#4ade80" data-sprite-color="outfitcolor" data-value="#4ade80" onclick="selectSpriteColor('outfitcolor', '#4ade80')"></div>
+                  <div class="color-swatch" style="background:#fbbf24" data-sprite-color="outfitcolor" data-value="#fbbf24" onclick="selectSpriteColor('outfitcolor', '#fbbf24')"></div>
+                  <div class="color-swatch" style="background:#c084fc" data-sprite-color="outfitcolor" data-value="#c084fc" onclick="selectSpriteColor('outfitcolor', '#c084fc')"></div>
+                  <div class="color-swatch" style="background:#f87171" data-sprite-color="outfitcolor" data-value="#f87171" onclick="selectSpriteColor('outfitcolor', '#f87171')"></div>
+                  <div class="color-swatch" style="background:#fff" data-sprite-color="outfitcolor" data-value="#fff" onclick="selectSpriteColor('outfitcolor', '#fff')"></div>
+                  <div class="color-swatch" style="background:#334155" data-sprite-color="outfitcolor" data-value="#334155" onclick="selectSpriteColor('outfitcolor', '#334155')"></div>
+                </div>
+              </div>
+              
+              <!-- 像素微調畫板 -->
+              <div class="sprite-section">
+                <div class="sprite-label">[ 像素微調畫板 ]</div>
+                <div class="pixel-editor-wrap">
+                  <canvas id="pixel-editor-canvas" class="pixel-editor-canvas" width="160" height="160"></canvas>
+                  <div class="pixel-tools">
+                    <button class="pixel-tool-btn active" id="pixel-tool-draw" onclick="setPixelTool('draw')">✏ 畫</button>
+                    <button class="pixel-tool-btn" id="pixel-tool-erase" onclick="setPixelTool('erase')">⌫ 橡皮</button>
+                    <button class="pixel-tool-btn" onclick="clearPixelCanvas()">🗑 清除</button>
+                    <button class="pixel-tool-btn" onclick="applyPixelToSprite()">→ 套用</button>
+                  </div>
+                  <div class="color-row pixel-colors">
+                    <div class="color-swatch pixel-color-swatch active" style="background:#ff6b9d" data-color="#ff6b9d" onclick="setPixelColor('#ff6b9d')"></div>
+                    <div class="color-swatch pixel-color-swatch" style="background:#c084fc" data-color="#c084fc" onclick="setPixelColor('#c084fc')"></div>
+                    <div class="color-swatch pixel-color-swatch" style="background:#38bdf8" data-color="#38bdf8" onclick="setPixelColor('#38bdf8')"></div>
+                    <div class="color-swatch pixel-color-swatch" style="background:#4ade80" data-color="#4ade80" onclick="setPixelColor('#4ade80')"></div>
+                    <div class="color-swatch pixel-color-swatch" style="background:#fbbf24" data-color="#fbbf24" onclick="setPixelColor('#fbbf24')"></div>
+                    <div class="color-swatch pixel-color-swatch" style="background:#fff" data-color="#fff" onclick="setPixelColor('#fff')"></div>
+                    <div class="color-swatch pixel-color-swatch" style="background:#000" data-color="#000" onclick="setPixelColor('#000')"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-actions">
+          <button class="setup-btn cancel" onclick="cancelDateSetup()">取消</button>
+          <button class="setup-btn confirm" onclick="confirmDateSetup()">開始約會</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 遊戲畫面 -->
+    <div id="game-container" class="game-container hidden">
+      <canvas id="game-canvas"></canvas>
+      
+      <!-- 互動提示 -->
+      <div id="interaction-prompt" class="interaction-prompt hidden">
+        按 E 互動
+      </div>
+      
+      <!-- 對話框 -->
+      <div id="dialogue-box" class="dialogue-box hidden">
+        <!-- 由 JS 動態生成 -->
+      </div>
+      
+      <!-- 觸控控制 -->
+      <div id="touch-controls" class="touch-controls">
+        <!-- 由 JS 動態生成 -->
+      </div>
+      
+      <!-- 返回按鈕 -->
+      <button class="back-to-menu" onclick="endDate()">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <!-- 時間設定彈窗 -->
+    <div class="time-settings-modal hidden" id="time-settings-modal">
+      <div class="time-settings-content">
+        <div class="time-settings-header">
+          <h2>約會時間設定</h2>
+          <button class="close-btn" onclick="closeTimeSettings()">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="time-settings-body">
+          <div class="setting-group">
+            <label>約會天數</label>
+            <div class="day-selector">
+              <button class="day-btn" onclick="setDays(1)">1天</button>
+              <button class="day-btn active" onclick="setDays(3)">3天</button>
+              <button class="day-btn" onclick="setDays(7)">7天</button>
+              <button class="day-btn" onclick="setDays(14)">14天</button>
+            </div>
+            <div class="custom-days">
+              <input type="number" id="custom-days" min="1" max="365" placeholder="自訂天數">
+              <button onclick="setCustomDays()">確定</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label>時間流速</label>
+            <div class="speed-selector">
+              <button class="speed-btn" onclick="setTimeSpeed(0.5)">慢速 (0.5x)</button>
+              <button class="speed-btn active" onclick="setTimeSpeed(1)">正常 (1x)</button>
+              <button class="speed-btn" onclick="setTimeSpeed(2)">快速 (2x)</button>
+              <button class="speed-btn" onclick="setTimeSpeed(5)">極速 (5x)</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label>當前時間</label>
+            <div class="time-adjuster">
+              <div class="time-input-group">
+                <label>第</label>
+                <input type="number" id="current-day-input" min="1" value="1">
+                <label>天</label>
+              </div>
+              <div class="time-input-group">
+                <input type="number" id="current-hour-input" min="0" max="23" value="9">
+                <label>:</label>
+                <input type="number" id="current-minute-input" min="0" max="59" value="0">
+              </div>
+              <button class="apply-time-btn" onclick="applyTimeChange()">套用</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label>時間控制</label>
+            <div class="time-controls">
+              <button class="control-btn" onclick="pauseTime()">
+                <i data-lucide="pause"></i> 暫停
+              </button>
+              <button class="control-btn" onclick="resumeTime()">
+                <i data-lucide="play"></i> 繼續
+              </button>
+              <button class="control-btn" onclick="resetTime()">
+                <i data-lucide="rotate-ccw"></i> 重置
+              </button>
+            </div>
+          </div>
+
+          <div class="time-info">
+            <h3>時間說明</h3>
+            <ul>
+              <li>約會將在設定的天數後自動結束</li>
+              <li>時間流速影響遊戲內時間的快慢</li>
+              <li>可以隨時調整當前時間</li>
+              <li>暫停時間不會影響遊戲進行</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 約會設定彈窗 -->
+    <div class="dating-settings-modal hidden" id="dating-settings-modal">
+      <div class="dating-settings-content">
+        <div class="dating-settings-header">
+          <h2>約會設定</h2>
+          <button class="close-btn" onclick="closeDatingSettings()">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="dating-settings-body">
+          <div class="settings-tabs">
+            <button class="settings-tab active" data-tab="general" onclick="switchSettingsTab('general')">
+              <i data-lucide="sliders"></i>
+              <span>一般設定</span>
+            </button>
+            <button class="settings-tab" data-tab="ai" onclick="switchSettingsTab('ai')">
+              <i data-lucide="sparkles"></i>
+              <span>AI 設定</span>
+            </button>
+            <button class="settings-tab" data-tab="scene" onclick="switchSettingsTab('scene')">
+              <i data-lucide="map"></i>
+              <span>場景編輯</span>
+            </button>
+            <button class="settings-tab" data-tab="help" onclick="switchSettingsTab('help')">
+              <i data-lucide="help-circle"></i>
+              <span>操作說明</span>
+            </button>
+          </div>
+
+          <div class="settings-content">
+            <!-- 一般設定 -->
+            <div class="settings-panel active" id="general-panel">
+              <div class="setting-item">
+                <h3>時間控制</h3>
+                <div class="time-controls-compact">
+                  <button class="control-btn-compact" onclick="pauseTime()">
+                    <i data-lucide="pause"></i> 暫停
+                  </button>
+                  <button class="control-btn-compact" onclick="resumeTime()">
+                    <i data-lucide="play"></i> 繼續
+                  </button>
+                  <button class="control-btn-compact" onclick="resetTime()">
+                    <i data-lucide="rotate-ccw"></i> 重置
+                  </button>
+                </div>
+              </div>
+
+              <div class="setting-item">
+                <h3>時間流速</h3>
+                <div class="speed-selector-compact">
+                  <button class="speed-btn-compact" onclick="setTimeSpeed(0.5)">0.5x</button>
+                  <button class="speed-btn-compact active" onclick="setTimeSpeed(1)">1x</button>
+                  <button class="speed-btn-compact" onclick="setTimeSpeed(2)">2x</button>
+                  <button class="speed-btn-compact" onclick="setTimeSpeed(5)">5x</button>
+                </div>
+              </div>
+
+              <div class="setting-item">
+                <h3>當前時間</h3>
+                <div class="time-display-large" id="settings-time-display">
+                  第1天 09:00
+                </div>
+              </div>
+            </div>
+
+            <!-- AI 設定 -->
+            <div class="settings-panel" id="ai-panel">
+              <div class="setting-item">
+                <h3>AI 對話設定</h3>
+                <div class="ai-status" id="ai-status">
+                  <span class="status-label">API 狀態：</span>
+                  <span class="status-value" id="api-status-value">檢測中...</span>
+                </div>
+                <p class="setting-desc">AI 對話會根據世界書、角色設定、用戶設定和聊天記憶動態生成。</p>
+              </div>
+              
+              <div class="setting-item">
+                <h3>約會氛圍</h3>
+                <select id="date-mood" class="setting-select">
+                  <option value="romantic">浪漫溫馨</option>
+                  <option value="casual">輕鬆休閒</option>
+                  <option value="playful">俏皮有趣</option>
+                  <option value="serious">認真深入</option>
+                </select>
+              </div>
+              
+              <div class="setting-item">
+                <h3>角色個性補充</h3>
+                <textarea id="char-personality-extra" class="setting-textarea" placeholder="輸入額外的角色個性描述（會覆蓋原有設定）..."></textarea>
+              </div>
+              
+              <div class="setting-item">
+                <button class="action-btn" onclick="regenerateDialogue()">
+                  <i data-lucide="refresh-cw"></i>
+                  重新生成對話
+                </button>
+              </div>
+            </div>
+
+            <!-- 場景編輯 -->
+            <div class="settings-panel" id="scene-panel">
+              <div class="setting-item">
+                <p>點擊下方按鈕開啟場景編輯器</p>
+                <button class="action-btn" onclick="openSceneEditorFromSettings()">
+                  <i data-lucide="edit"></i>
+                  開啟場景編輯器
+                </button>
+              </div>
+            </div>
+
+            <!-- 操作說明 -->
+            <div class="settings-panel" id="help-panel">
+              <div class="help-section-compact">
+                <h3>🎮 移動控制</h3>
+                <ul>
+                  <li>使用 WASD 或方向鍵移動角色</li>
+                  <li>點擊螢幕右下角的虛擬搖桿</li>
+                </ul>
+              </div>
+              <div class="help-section-compact">
+                <h3>💬 互動系統</h3>
+                <ul>
+                  <li>靠近角色時按 E 鍵互動</li>
+                  <li>點擊螢幕上的互動按鈕</li>
+                </ul>
+              </div>
+              <div class="help-section-compact">
+                <h3>⏰ 時間系統</h3>
+                <ul>
+                  <li>可設定約會天數（1-365天）</li>
+                  <li>調整時間流速（0.5x-5x）</li>
+                  <li>隨時暫停或調整時間</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 說明面板（彈出式） -->
+    <div class="help-modal hidden" id="help-modal">
+      <div class="help-content">
+        <div class="help-header">
+          <h2>操作說明</h2>
+          <button class="close-help" onclick="toggleHelp()">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="help-body">
+          <div class="help-section">
+            <h3>🎮 移動控制</h3>
+            <ul>
+              <li>使用 WASD 或方向鍵移動角色</li>
+              <li>點擊螢幕右下角的虛擬搖桿</li>
+            </ul>
+          </div>
+          <div class="help-section">
+            <h3>💬 互動系統</h3>
+            <ul>
+              <li>靠近角色時按 E 鍵互動</li>
+              <li>點擊螢幕上的互動按鈕</li>
+              <li>選擇對話選項影響好感度</li>
+            </ul>
+          </div>
+          <div class="help-section">
+            <h3>⏰ 時間系統</h3>
+            <ul>
+              <li>可設定約會天數（1-365天）</li>
+              <li>調整時間流速（0.5x-5x）</li>
+              <li>隨時暫停或調整時間</li>
+              <li>約會時間結束後自動返回</li>
+            </ul>
+          </div>
+          <div class="help-section">
+            <h3>🚪 其他操作</h3>
+            <ul>
+              <li>按 ESC 返回場景選擇</li>
+              <li>點擊頂部編輯按鈕開啟場景編輯器</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script src="scene-renderer.js"></script>
+  <script src="dating.js"></script>
+  <script>
+    // 確保 Lucide 圖示正確渲染
+    if (typeof lucide !== 'undefined') {
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
